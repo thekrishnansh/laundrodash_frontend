@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LaundroDash | Premium Laundry Service</title>
+  <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+
+  <div class="app-container">
+
+    <!-- Main Header -->
+    <header class="header hidden" id="mainHeader">
+      <div class="brand">
+        <i class="fa-solid fa-shirt"></i>
+        <span>LaundroDash</span>
+      </div>
+      <div class="user-info" style="display:flex; align-items:center; gap:1rem;">
+        <span id="welcomeName" style="font-weight:600"></span>
+        <div id="partnerStatusToggle" class="status-badge" style="display:none; cursor:pointer;"
+          onclick="app.togglePartnerStatus()">
+          <div class="status-dot offline" id="statusDot"></div>
+          <span id="statusText">Offline</span>
+        </div>
+        <button class="btn btn-outline" onclick="app.logout()">Logout</button>
+      </div>
+    </header>
+
+    <!-- VIEW: Role Selection (Entry Point) -->
+    <main id="view-role-select" class="view auth-wrapper">
+      <div class="glass-card element-reveal">
+        <div class="brand text-center" style="justify-content: center; font-size: 2.5rem; margin-bottom: 1rem;">
+          <i class="fa-solid fa-shirt"></i>
+          <span>LaundroDash</span>
+        </div>
+        <p class="mb-6">Welcome! Who are you signing in as today?</p>
+
+        <div class="role-btn" onclick="app.navigateAuth('customer')">
+          <i class="fa-solid fa-user"></i>
+          <div>
+            <h3>Customer</h3>
+            <p style="font-size: 0.9rem; margin:0">Book laundry and track orders.</p>
+          </div>
+        </div>
+
+        <div class="role-btn" onclick="app.navigateAuth('laundry')">
+          <i class="fa-solid fa-washing-machine"></i>
+          <div>
+            <h3>Laundry Partner</h3>
+            <p style="font-size: 0.9rem; margin:0">Accept clothes for washing & facility processing.</p>
+          </div>
+        </div>
+
+        <div class="role-btn" onclick="app.navigateAuth('delivery')">
+          <i class="fa-solid fa-motorcycle"></i>
+          <div>
+            <h3>Delivery Partner</h3>
+            <p style="font-size: 0.9rem; margin:0">Pickup and deliver fresh clothes to customers.</p>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- VIEW: Auth Customer -->
+    <main id="view-auth-customer" class="view auth-wrapper hidden">
+      <div class="glass-card element-reveal">
+        <h2 class="mb-2">Customer Sign In</h2>
+        <p class="mb-6">Start your fresh laundry journey.</p>
+
+        <form onsubmit="app.handleAuth(event, 'customer')">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="authNameCustomer" class="form-control" placeholder="John Doe" required>
+          </div>
+          <div class="form-group">
+            <label>Locality / Area</label>
+            <select id="authLocalityCustomer" class="form-control" required>
+              <option value="" disabled selected>Select your area</option>
+              <option value="Central">Central (Standard Rates)</option>
+              <option value="Suburban">Suburban (10% Discount)</option>
+              <option value="Premium">Premium Zones (20% Surcharge)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Pickup Address</label>
+            <textarea id="authAddressCustomer" class="form-control" rows="2" placeholder="123 Dashboard St, City"
+              required></textarea>
+          </div>
+
+          <div class="checkbox-group">
+            <input type="checkbox" id="tcCustomer" required>
+            <label for="tcCustomer">I agree to the LaundroDash Customer Terms & Conditions, including the 48-hour SLA
+              policy and pricing terms.</label>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block mb-4">Get Started</button>
+          <div class="text-center"><small><a href="#" onclick="app.navigate('role-select')"
+                style="color:var(--text-muted)">← Back to Roles</a></small></div>
+        </form>
+      </div>
+    </main>
+
+    <!-- VIEW: Auth Laundry Partner -->
+    <main id="view-auth-laundry" class="view auth-wrapper hidden">
+      <div class="glass-card element-reveal">
+        <h2 class="mb-2">Laundry Partner</h2>
+        <p class="mb-6">Join our network of premium washing facilities.</p>
+
+        <form onsubmit="app.handleAuth(event, 'laundry')">
+          <div class="form-group">
+            <label>Facility Name</label>
+            <input type="text" id="authNameLaundry" class="form-control" placeholder="Sparkle Cleaners" required>
+          </div>
+
+          <div class="checkbox-group">
+            <input type="checkbox" id="tcLaundry" required>
+            <label for="tcLaundry">I agree to the Laundry Partner Agreement, committing to delicate fabric handling, 1km
+              radius assignments, and quality assurance.</label>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block mb-4" style="background:#1A1F2C">Access
+            Dashboard</button>
+          <div class="text-center"><small><a href="#" onclick="app.navigate('role-select')"
+                style="color:var(--text-muted)">← Back to Roles</a></small></div>
+        </form>
+      </div>
+    </main>
+
+    <!-- VIEW: Auth Delivery Partner -->
+    <main id="view-auth-delivery" class="view auth-wrapper hidden">
+      <div class="glass-card element-reveal">
+        <h2 class="mb-2">Delivery Partner</h2>
+        <p class="mb-6">Hit the road and deliver freshness.</p>
+
+        <form onsubmit="app.handleAuth(event, 'delivery')">
+          <div class="form-group">
+            <label>Rider Name</label>
+            <input type="text" id="authNameDelivery" class="form-control" placeholder="Jane Doe" required>
+          </div>
+          <div class="form-group">
+            <label>Vehicle License</label>
+            <input type="text" id="authVehicleDelivery" class="form-control" placeholder="AB12 CDE" required>
+          </div>
+
+          <div class="checkbox-group">
+            <input type="checkbox" id="tcDelivery" required>
+            <label for="tcDelivery">I agree to the Delivery Partner Agreement, including the 500m geofencing protocols
+              and safe transit policies.</label>
+          </div>
+
+          <button type="submit" class="btn btn-accent btn-block mb-4">Access Dashboard</button>
+          <div class="text-center"><small><a href="#" onclick="app.navigate('role-select')"
+                style="color:var(--text-muted)">← Back to Roles</a></small></div>
+        </form>
+      </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- CUSTOMER DASHBOARD (Home, Cart, Tracker)   -->
+    <!-- ========================================== -->
+
+    <!-- VIEW: Home (Item Selection) -->
+    <main id="view-home" class="view hidden">
+      <div class="text-center mb-6">
+        <h1>Fresh clothes, delivered fast.</h1>
+        <p>Select the clothes you'd like us to wash.</p>
+      </div>
+
+      <h2 class="section-title"><i class="fa-solid fa-shirt" style="color:var(--primary-color)"></i> Daily Wear</h2>
+      <div class="items-grid" id="dailyWearGrid"></div>
+
+      <h2 class="section-title" style="margin-top: 3rem;"><i class="fa-solid fa-crown"
+          style="color:var(--gold-color)"></i> Premium Clothes (Traditional & Partywear)</h2>
+      <div class="items-grid" id="premiumWearGrid"></div>
+
+      <div class="cart-float" onclick="app.navigate('cart')" id="cartFloatBtn" style="display:none;">
+        <i class="fa-solid fa-bag-shopping"></i> View Cart
+        <div class="cart-badge" id="cartCount">0</div>
+      </div>
+    </main>
+
+    <!-- VIEW: Cart & Checkout -->
+    <main id="view-cart" class="view hidden">
+      <div class="glass-card" style="max-width: 900px; margin: 0 auto;">
+        <button class="btn btn-outline mb-4" onclick="app.navigate('home')"><i class="fa-solid fa-arrow-left"></i> Add
+          More Items</button>
+
+        <h2 class="mb-2">Your Laundry Cart</h2>
+        <p class="mb-6">Customize wash preferences for your items and securely checkout.</p>
+
+        <form id="checkoutForm" onsubmit="app.submitOrder(event)">
+          <div id="cartItemsContainer" class="mb-6"></div>
+
+          <div class="form-group mb-6">
+            <label>Additional Notes for Rider / Facility</label>
+            <textarea id="orderNotes" class="form-control" rows="2"
+              placeholder="e.g. Please knock loudly. Red shirt bleeds color!"></textarea>
+          </div>
+
+          <h3 class="mb-4">Payment Method</h3>
+          <div class="payment-grid" id="paymentGrid">
+            <div class="payment-card active" onclick="app.selectPayment(this, 'UPI')">
+              <i class="fa-solid fa-mobile-screen-button"></i> UPI (GPay, PhonePe)
+            </div>
+            <div class="payment-card" onclick="app.selectPayment(this, 'COD')">
+              <i class="fa-solid fa-money-bill-wave"></i> Cash on Delivery
+            </div>
+          </div>
+
+          <div class="summary-box">
+            <div class="summary-row">
+              <span>Subtotal (<span id="summaryCount">0</span> items)</span>
+              <span>₹<span id="summarySubtotal">0</span></span>
+            </div>
+            <div class="summary-row">
+              <span>Locality Partner Adj. (<span id="summaryLocalityName">Central</span>)</span>
+              <span id="summarySurcharge">+ ₹0</span>
+            </div>
+            <div class="summary-row total">
+              <span>Total Payable</span>
+              <span>₹<span id="summaryTotal">0</span></span>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" style="font-size:1.2rem; padding: 1rem;">Confirm &
+            Schedule Pickup <i class="fa-solid fa-truck-fast" style="margin-left: 10px;"></i></button>
+        </form>
+      </div>
+    </main>
+
+    <!-- VIEW: Tracker -->
+    <main id="view-tracker" class="view hidden">
+      <div class="glass-card tracker-container">
+        <div style="display: flex; justify-content: space-between; align-items: start" class="mb-6">
+          <div>
+            <h2>Order Tracking</h2>
+            <p>Order ID: <strong>LD-<span id="trackOrderId">0001</span></strong></p>
+          </div>
+          <div class="badge" id="trackPaymentBadge">UPI • ₹0</div>
+        </div>
+
+        <div class="tracker-steps" id="trackerStepsContainer">
+          <div class="tracker-step completed" id="step-1">
+            <div class="step-icon"><i class="fa-solid fa-check"></i></div>
+            <div class="step-content">
+              <h3>Order Placed</h3>
+              <p>We've received your laundry request.</p>
+            </div>
+          </div>
+          <div class="tracker-step active" id="step-2">
+            <div class="step-icon"><i class="fa-solid fa-truck-pickup"></i></div>
+            <div class="step-content">
+              <h3>Rider Assigned (Pickup)</h3>
+              <p>A delivery partner is on the way.</p>
+            </div>
+          </div>
+          <div class="tracker-step pending" id="step-3">
+            <div class="step-icon"><i class="fa-solid fa-washing-machine"></i></div>
+            <div class="step-content">
+              <h3>In Facility</h3>
+              <p>Laundry Partner is Washing & Drying.</p>
+            </div>
+          </div>
+          <div class="tracker-step pending" id="step-4">
+            <div class="step-icon"><i class="fa-solid fa-box-open"></i></div>
+            <div class="step-content">
+              <h3>Out for Delivery</h3>
+              <p>Fresh clothes heading your way!</p>
+            </div>
+          </div>
+        </div>
+        <div class="mt-8 pt-4" style="border-top: 1px solid var(--glass-border); margin-top: 2rem;">
+          <button class="btn btn-outline btn-block" onclick="app.navigate('home')">Book Another Order</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- PARTNER DASHBOARDS (Laundry & Delivery)    -->
+    <!-- ========================================== -->
+
+    <!-- VIEW: Laundry Dashboard -->
+    <main id="view-partner-laundry" class="view hidden" style="max-width: 900px; margin: 0 auto; width: 100%;">
+      <div class="glass-card mb-6">
+        <h2>Laundry Facility Dashboard</h2>
+        <p class="mb-4">Orders within a <strong>1km radius</strong> are routed here.</p>
+
+        <div class="summary-box" style="background:#1A1F2C; border-left:4px solid var(--primary-color);">
+          <div class="summary-row">
+            <span>Your Active/Working Orders:</span>
+            <span id="laundryActiveCount" style="font-size:1.5rem; font-weight:700;">0</span>
+          </div>
+          <p style="font-size:0.85rem; margin-top:0.5rem; color:rgba(255,255,255,0.6);">
+            (If you have 0 active orders, new incoming orders will be immediately visible to you. Otherwise, a 10s queue
+            delay occurs to reduce redundancy.)
+          </p>
+        </div>
+
+        <div id="laundryList" class="order-list"></div>
+      </div>
+    </main>
+
+    <!-- VIEW: Delivery Dashboard -->
+    <main id="view-partner-delivery" class="view hidden" style="max-width: 900px; margin: 0 auto; width: 100%;">
+      <div class="glass-card mb-6">
+        <h2>Delivery Assignments</h2>
+        <p class="mb-4">You will receive pickup/delivery tasks within <strong>500m</strong> of your location.</p>
+
+        <div id="deliveryList" class="order-list"></div>
+      </div>
+    </main>
+
+  </div>
+
+  <script src="scripts/app.js"></script>
+</body>
+
+</html>
